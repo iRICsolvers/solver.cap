@@ -33,9 +33,6 @@ add_executable(CAP
   src/shydie.f
 )
 
-# add *.F files to the Source Files group in VS IDE
-source_group("Source Files" REGULAR_EXPRESSION *.F)
-
 # build standalone version statically (reqs cmake 3.15)
 if(NOT BUILD_FOR_IRIC)
   set_property(TARGET CAP PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
