@@ -83,7 +83,7 @@ jobs:
       id: setup-fortran
       with:
         compiler: intel
-        version: 2026.1
+        version: 2025.0
 
     - name: List oneAPI
       run: |
@@ -166,7 +166,7 @@ jobs:
 
     - name: Run dumpbin /IMPORTS
       run: |
-        Set-Location ${{ github.workspace }}/${{ env.INSTALL_DIR }}
+        Set-Location ${{ github.workspace }}/${{ env.INSTALL_DIR }}/bin
         Get-ChildItem *.exe, *.dll
         Get-Command dumpbin
         dumpbin /IMPORTS *.exe *.dll
