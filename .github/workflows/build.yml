@@ -89,44 +89,44 @@ jobs:
       run: |
         Get-ChildItem -Recurse "C:\Program Files (x86)\Intel\oneAPI"
 
-    - name: Export POCO version
-      run: |
-        Get-ChildItem ${{ github.workspace }}\iricsdk | Where-Object {
-          $_.name -match 'poco-(?<version>.*)'
-        }
-        Write-Output "POCO_VER=$($matches.version)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-    - name: Export HDF5 version
+    - name: Export iriclib path
       run: |
-        Get-ChildItem ${{ github.workspace }}\iricsdk | Where-Object {
-          $_.name -match 'hdf5-(?<version>.*)'
-        }
-        Write-Output "HDF5_VER=$($matches.version)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $file = Get-ChildItem "$env:GITHUB_WORKSPACE/iricsdk" -Filter iriclibConfig.cmake -Recurse | Select-Object -First 1
+        if (-not $file) { throw "iriclibConfig.cmake not found" }
+        "IRICLIB_PATH=$($file.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+
+    - name: Export poco path
+      run: |
+        $file = Get-ChildItem "$env:GITHUB_WORKSPACE/iricsdk" -Filter PocoFoundationConfig.cmake -Recurse | Select-Object -First 1
+        if (-not $file) { throw "PocoFoundationConfig.cmake not found" }
+        "POCO_PATH=$($file.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Export hdf5 path
+      run: |
+        $file = Get-ChildItem "$env:GITHUB_WORKSPACE/iricsdk" -Filter hdf5-config.cmake -Recurse | Select-Object -First 1
+        if (-not $file) { throw "hdf5-config.cmake not found" }
+        "HDF5_PATH=$($file.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
     - name: Configure CMake
-      shell: cmd
-      env:
-      # paths for find_package(iriclib, HDF5, PocoFoundation)
-        CMAKE_PREFIX_PATH: ${{ github.workspace }}\iricsdk\iriclib-${{ env.IRICLIB_VERSION }}\lib\cmake\iriclib;${{ github.workspace }}\iricsdk\hdf5-${{ env.HDF5_VER }}\cmake\hdf5;${{ github.workspace }}\iricsdk\poco-${{ env.POCO_VER }}\lib\cmake\Poco
-      # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
-      # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -G "Ninja Multi-Config" -S ${{ github.workspace }}\${{ env.SOURCE_DIR }} -B ${{ github.workspace }}\${{ env.BUILD_DIR }} -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}\${{ env.INSTALL_DIR }} -DBUILD_FOR_IRIC=ON
+      shell: pwsh
+      run: |
+        # CMAKE_PREFIX_PATH is for find_package(iriclib, HDF5, PocoFoundation)
+        $cmakeArgs = @(
+          '-L'
+          '-G', 'Ninja Multi-Config'
+          '-S', $env:SOURCE_DIR
+          '-B', $env:BUILD_DIR
+          "-DCMAKE_INSTALL_PREFIX=$env:GITHUB_WORKSPACE/$env:INSTALL_DIR"
+          "-DCMAKE_PREFIX_PATH=$env:IRICLIB_PATH;$env:HDF5_PATH;$env:POCO_PATH"
+          '-DBUILD_FOR_IRIC=ON'
+        )
+        cmake @cmakeArgs
 
     - name: Build
       # Build your program with the given configuration
-      run: cmake --build ${{ github.workspace }}\${{ env.BUILD_DIR }} --config ${{ env.BUILD_TYPE }}
-
-    - name: Set up Visual Studio shell
-      if: ${{ false }}
-      uses: egor-tensin/vs-shell@v2
-      with:
-        arch: x64
-
-    - name: Debug build
-      if: ${{ false }}
-      run: |
-        Set-Location ${{ github.workspace }}\${{ env.BUILD_DIR }}\${{ env.BUILD_TYPE }}
-        Get-ChildItem *.exe, *.dll
+      run: cmake --build $env:GITHUB_WORKSPACE/$env:BUILD_DIR --config $env:BUILD_TYPE
 
     - name: Upload build
       if: ${{ always() }}
