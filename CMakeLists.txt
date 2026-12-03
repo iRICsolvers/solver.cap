@@ -6,6 +6,8 @@ include(GNUInstallDirs)
 
 option(BUILD_FOR_IRIC "Build i-RIC solver version" OFF)
 if(BUILD_FOR_IRIC)
+  # enable C for iriclib/hdf5
+  enable_language(C)
   # set CMAKE_PREFIX_PATH to the directory containing iriclibConfig.cmake
   # ie -DCMAKE_PREFIX_PATH=d:/Downloads/iricsdk/iriclib-4.0.x/lib/cmake/iriclib
   # or iriclib_DIR:PATH=C:/Users/charlton/iRIC_v4/sdk/c/lib/cmake/iriclib
