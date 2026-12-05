@@ -1,0 +1,32 @@
+{
+    "createdAt":  "2026-11-24T19:23:56+09:00",
+    "sourceRepository":  "https://github.com/iRICsolvers/solver-signing-kit.git",
+    "sourceCommit":  "8fc1b412e973124151aa1ebc6b6402e6947738d1",
+    "sourceDirty":  false,
+    "files":  [
+                  {
+                      "path":  ".github/workflows/build.yml",
+                      "sha256":  "9477FD36E1E4AE974B70DC059FC7BD5DFA7079EB567DC8D4CC66D202C232AEAD"
+                  },
+                  {
+                      "path":  "tools/release/README.md",
+                      "sha256":  "636F38E2F545690925789B7653D25AF5BDB1D959BC9887032FF6A9BAD0AD0774"
+                  },
+                  {
+                      "path":  "tools/release/sign-install.ps1",
+                      "sha256":  "7DB1C34744961F811CC88D3F056DBD9F07A1C2FCCC3BF0AD47A168B9F40D4668"
+                  },
+                  {
+                      "path":  "tools/release/sign_binary.py",
+                      "sha256":  "4482FCE64CDD8FC44579FF38AE8AAD24E58631E717AA0123024EA57DB4E9B152"
+                  },
+                  {
+                      "path":  "tools/release/verify-signature.ps1",
+                      "sha256":  "907C1649727641628D5415080B51651396C40AFCF84096A553BF93C85596F1DD"
+                  },
+                  {
+                      "path":  "tools/release/package-signing-kit.ps1",
+                      "sha256":  "50EF83D16C2F53FF71370883F9595F7A2BA9BC4D700EFFC7887FB321FE8BFB04"
+                  }
+              ]
+}
