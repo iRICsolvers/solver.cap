@@ -204,7 +204,7 @@ jobs:
         # debug
         Get-ChildItem -Recurse -Directory
         # stop with a clear message when the kit scripts were not committed
-        $kit = './${{env.PACKAGE_DIR}}/tools/release'
+        $kit = './${{env.SOURCE_DIR}}/tools/release'
         $missing = @('sign-install.ps1', 'sign_binary.py', 'verify-signature.ps1') |
           Where-Object { -not (Test-Path (Join-Path $kit $_)) }
         if ($missing) {
