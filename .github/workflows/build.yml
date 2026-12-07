@@ -202,9 +202,18 @@ jobs:
         AZURE_SIGN_AUTH_MODE: managed-identity
       run: |
         # debug
+        echo "::group::Subdirectories"
         Get-ChildItem -Recurse -Directory
+        echo "::endgroup::"
+        echo "::group::Subdirectories (tree)"
+        tree
+        echo "::endgroup::"
+        echo "::group::Subdirectories (tree w/ files)"
+        tree /f
+        echo "::endgroup::"
+
         # stop with a clear message when the kit scripts were not committed
-        $kit = './${{env.SOURCE_DIR}}/tools/release'
+        $kit = './${{ env.SOURCE_DIR }}/tools/release'
         $missing = @('sign-install.ps1', 'sign_binary.py', 'verify-signature.ps1') |
           Where-Object { -not (Test-Path (Join-Path $kit $_)) }
         if ($missing) {
@@ -216,7 +225,7 @@ jobs:
           }
           throw $message
         }
-        & .\${{env.PACKAGE_DIR}}\tools\release\sign-install.ps1 `
+        & ${{ github.workspace }}/${{ env.SOURCE_DIR }}/tools/release/sign-install.ps1 `
           -InstallDir ${{ github.workspace }}/${{ env.INSTALL_DIR }}/bin `
           -ReportDir "$env:RUNNER_TEMP\signing-report"
 
