@@ -201,6 +201,8 @@ jobs:
         # use the Azure CLI login above instead of a client secret
         AZURE_SIGN_AUTH_MODE: managed-identity
       run: |
+        # debug
+        Get-ChildItem -Recurse -Directory
         # stop with a clear message when the kit scripts were not committed
         $kit = './${{env.PACKAGE_DIR}}/tools/release'
         $missing = @('sign-install.ps1', 'sign_binary.py', 'verify-signature.ps1') |
