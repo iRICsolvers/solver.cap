@@ -98,6 +98,7 @@ jobs:
         version: '2025.0'
 
     - name: List oneAPI
+      if: runner.debug == 'true'
       run: |
         Get-ChildItem -Recurse "C:\Program Files (x86)\Intel\oneAPI"
 
@@ -163,7 +164,7 @@ jobs:
           ${{ env.BUILD_DIR }}/**/LastTest.log
 
     - name: Check for dumpbin
-      if: ${{ false }}
+      if: runner.debug == 'true'
       run: |
         Set-Location ${{ github.workspace }}\${{ env.BUILD_DIR }}\${{ env.BUILD_TYPE }}
         Get-ChildItem *.exe, *.dll
@@ -201,14 +202,20 @@ jobs:
         AZURE_SIGN_AUTH_MODE: managed-identity
       run: |
         # stop with a clear message when the kit scripts were not committed
-        $kit = '.\${{env.WORK_DIR}}\tools\release'
+        $kit = './${{env.PACKAGE_DIR}}/tools/release'
         $missing = @('sign-install.ps1', 'sign_binary.py', 'verify-signature.ps1') |
           Where-Object { -not (Test-Path (Join-Path $kit $_)) }
         if ($missing) {
-          throw "署名キットのファイルがコミットされていません: tools/release/$($missing -join ', tools/release/')"
+          $fileList = "tools/release/$($missing -join ', tools/release/')"
+          $message = if ($PSUICulture.Name -eq 'ja-JP') {
+            "署名キットのファイルがコミットされていません: $fileList"
+          } else {
+            "The signing kit files are not committed: $fileList"
+          }
+          throw $message
         }
-        & .\${{env.WORK_DIR}}\tools\release\sign-install.ps1 `
-          -InstallDir .\${{env.WORK_DIR}}\install `
+        & .\${{env.PACKAGE_DIR}}\tools\release\sign-install.ps1 `
+          -InstallDir ${{ github.workspace }}/${{ env.INSTALL_DIR }}/bin `
           -ReportDir "$env:RUNNER_TEMP\signing-report"
 
     - name: Upload signing report
