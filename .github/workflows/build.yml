@@ -178,17 +178,20 @@ jobs:
     # Sign install\*.exe/dll before they are copied to online_update_v4.
     # Signed files are not committed back to the solver repo.
     - name: Set up Python for signing
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
       uses: actions/setup-python@v7
       with:
         python-version: "3.13"
 
     - name: Install AzureSignTool
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
       shell: pwsh
       run: |
         dotnet tool install --global AzureSignTool --version 7.0.1
         "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
     - name: Azure login for signing (OIDC)
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
       uses: azure/login@v3
       with:
         client-id: ${{ env.SIGNING_AZURE_CLIENT_ID }}
@@ -196,6 +199,7 @@ jobs:
         allow-no-subscriptions: true
 
     - name: Sign and verify install binaries
+      if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
       shell: pwsh
       env:
         # use the Azure CLI login above instead of a client secret
@@ -206,10 +210,10 @@ jobs:
         Get-ChildItem -Recurse -Directory
         echo "::endgroup::"
         echo "::group::Subdirectories (tree)"
-        tree
+        tree /a
         echo "::endgroup::"
         echo "::group::Subdirectories (tree w/ files)"
-        tree /f
+        tree /a /f
         echo "::endgroup::"
 
         # stop with a clear message when the kit scripts were not committed
