@@ -221,13 +221,15 @@ jobs:
         $kit = './${{ env.SOURCE_DIR }}/tools/release'
         $missing = @('sign-install.ps1', 'sign_binary.py', 'verify-signature.ps1') |
           Where-Object { -not (Test-Path (Join-Path $kit $_)) }
+        # TEMP: force the bilingual error path so it can be verified in Actions
+        $missing = @('FORCE_TEST_ERROR.ps1')
         if ($missing) {
           $fileList = "tools/release/$($missing -join ', tools/release/')"
-          $message = if ($PSUICulture.Name -eq 'ja-JP') {
-            "署名キットのファイルがコミットされていません: $fileList"
-          } else {
-            "The signing kit files are not committed: $fileList"
-          }
+          $message = @"
+The signing kit files are not committed: $fileList
+署名キットのファイルがコミットされていません: $fileList
+"@
+          Write-Host "::error::$($message -replace "`r?`n", ' / ')"
           throw $message
         }
         & ${{ github.workspace }}/${{ env.SOURCE_DIR }}/tools/release/sign-install.ps1 `
