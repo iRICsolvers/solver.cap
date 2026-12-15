@@ -225,8 +225,8 @@ jobs:
         $missing = @('FORCE_TEST_ERROR.ps1')
         if ($missing) {
           $fileList = "tools/release/$($missing -join ', tools/release/')"
-          $message = "The signing kit files are not committed: $fileList / 署名キットのファイルがコミットされていません: $fileList"
-          Write-Host "::error::$message"
+          $message = "署名キットのファイルがコミットされていません: $fileList`nThe signing kit files are not committed: $fileList"
+          Write-Host "::error::$($message -replace '\r?\n', '%0A')"
           throw $message
         }
         & ${{ github.workspace }}/${{ env.SOURCE_DIR }}/tools/release/sign-install.ps1 `
